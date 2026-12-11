@@ -2,7 +2,7 @@ id = "plantuml-preview"
 name = "PlantUML Preview"
 version = "0.1.0"
 schema_version = 1
-authors = ["Keaexe <187970572+Keaexe@users.noreply.github.com>", "Gabriel Silva <gabe@gabe.id>"]
+authors = ["Keaexe", "Gabriel Silva <gabe@gabe.id>"]
 description = "PlantUML preview and syntax highlighting."
 repository = "https://github.com/Keaexe/zed-plantuml"
 
