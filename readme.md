@@ -1,29 +1,29 @@
 # PlantUML for Zed
 
-PlantUML support for [Zed](https://zed.dev): syntax highlighting and a live diagram preview.
+[PlantUML](https://plantuml.com) support for [Zed](https://zed.dev): syntax highlighting, and a live preview of your diagrams.
 
-<img src="./img/live-preview.webp" alt="A snippet of PlantUML code in the Zed editor, with the syntax highlighted" />
+<img src="./img/live-preview.webp" alt="A PlantUML diagram in Zed, with its code highlighted on the left and its live preview on the right" />
 
 ## Install
 
 1. In Zed, open the extensions page (`ctrl-shift-x`, or `cmd-shift-x` on macOS).
-2. Search for **PlantUML Preview** and click **Install**.
+2. Search for **PlantUML** and click **Install**.
 
 For the preview, also install:
 
 - [PlantUML](https://plantuml.com/download) (macOS: `brew install plantuml`, Arch: `pacman -S plantuml`, Debian/Ubuntu: `apt install plantuml`);
-- the Zed CLI on macOS: run `cli: install` from the command palette (it is already there on Linux).
+- on macOS, the Zed CLI: run `cli: install` from the command palette.
 
 ## Use
 
-Click the **▶** next to `@startuml` and choose a task:
+Click the **▶** next to `@startuml`, and choose:
 
-- **PlantUML: Live Preview** renders the diagram and updates it on every save. **IMPORTANT :** The preview opens as SVG source. **Click the "eye icon"** in its toolbar once to see the diagram.
-- **PlantUML: Preview** renders the diagram once, as an image.
-- **PlantUML: Stop Live Preview** stops the live preview.
+- **PlantUML: Live Preview** to render the diagram again on every save.
+  It opens as SVG code: click the **eye icon** in its toolbar to see the diagram.
+- **PlantUML: Preview** to render the diagram once, as an image.
+- **PlantUML: Stop Live Preview** to stop the live preview.
 
-To open the live preview on the right with `ctrl-k v` (`cmd-k v` on macOS),
-add this to your keymap (`zed: open keymap`):
+To open the live preview on the right with `ctrl-k v` (`cmd-k v` on macOS), add this to your keymap (`zed: open keymap`):
 
 ```jsonc
 {
@@ -37,86 +37,81 @@ add this to your keymap (`zed: open keymap`):
 }
 ```
 
-To refresh the preview while you type, turn on autosave in your settings:
+To update the preview as you type, turn on autosave in your settings:
 `"autosave": { "after_delay": { "milliseconds": 500 } }`.
 
 ## Configure
 
-Everything works without configuration. If needed, set these environment
-variables in the shell Zed starts from, or under `terminal.env` in your Zed settings:
+No configuration is needed. If you want to change something, set these environment variables in the shell Zed starts from, or in `terminal.env` in your Zed settings:
 
-| Variable               | Use                                                                          |
-| ---------------------- | ---------------------------------------------------------------------------- |
+| Variable               | Use                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------- |
 | `PLANTUML_JAR`         | Path to `plantuml.jar`, if you have the jar rather than the `plantuml` command. |
-| `PLANTUML_FONT`        | Font for the live preview's text.                                            |
-| `PLANTUML_FORMAT`      | `png` or `svg`, to force one format for both previews.                       |
-| `PLANTUML_PREVIEW_DIR` | Where previews are written (default: `~/.cache/zed-plantuml`).               |
-| `PLANTUML_ZED_CLI`     | Path to the Zed CLI, if it is not found in your `PATH`.                      |
+| `PLANTUML_FONT`        | Font of the live preview's text.                                                |
+| `PLANTUML_FORMAT`      | `png` or `svg`, to use one format for both previews.                            |
+| `PLANTUML_PREVIEW_DIR` | Folder of the previews (default: `~/.cache/zed-plantuml`).                      |
+| `PLANTUML_ZED_CLI`     | Path to the Zed CLI, if it is not in your `PATH`.                               |
 
 ## Limitations
 
 - Only the first diagram of a file is previewed.
-- Changing an `!include`d file does not refresh the preview: save the main file again.
+- Changing an `!include`d file does not update the preview: save the main file again.
 - The preview does not work on Windows.
 
 ---
 
 ## How it works
 
-Zed extensions cannot draw panels or toolbar buttons, so the preview is built from
-what they can provide:
+Zed extensions cannot add panels or toolbar buttons. The extension is built from what they can provide:
 
-- **Tasks** (`languages/plantuml/tasks.json`): each task is a `/bin/sh` script that
-  runs the local PlantUML and opens the result with the Zed CLI (`zed -e`, or `zed -a`
-  on older versions). Rendering is local: diagrams never leave the machine.
-- **Gutter button** (`languages/plantuml/runnables.scm`): tags each `@startuml` with
-  `plantuml-preview`, the tag of the preview tasks.
-- **Syntax highlighting**: a tree-sitter grammar in `grammar/`, and the queries in
-  `languages/plantuml/` (`highlights.scm`, `brackets.scm`, `outline.scm`).
-  PlantUML has many diagram types, so the grammar is line-based and forgiving: each
-  line is a sequence of tokens (keywords, names, arrows, strings, stereotypes,
-  colours…), and any character is accepted, so unknown syntax never breaks the rest
-  of the file. Diagrams, `{ }` blocks, notes, title lines, preprocessor directives
-  and calls get their own nodes.
+| Part                | Files                                                  |
+| ------------------- | ------------------------------------------------------ |
+| Grammar             | `grammar/`                                             |
+| Highlighting        | `languages/plantuml/highlights.scm`                    |
+| Outline, brackets   | `languages/plantuml/outline.scm`, `brackets.scm`       |
+| Run button (▶)      | `languages/plantuml/runnables.scm`                     |
+| Preview tasks       | `preview/`, built into `languages/plantuml/tasks.json` |
 
-Details of the preview:
+### Grammar
 
-- Previews go to `~/.cache/zed-plantuml/<hash of the file path>/`, so the project is never touched.
-- **Preview** renders PNG, which Zed shows in its image viewer.
-- **Live Preview** renders SVG because Zed's image viewer does not reload changed
-  files, while its SVG preview follows the SVG buffer, which Zed reloads from disk.
-  A background watcher checks the source every second and re-renders when it changes.
-  It writes the SVG in place, because Zed watches files outside the project by inode.
-  It stops when Zed exits, when the source is deleted, or with the stop task, and logs
-  to `watch.log`. A `.watch.pid` file prevents two watchers for the same file.
-- In the SVG, fonts that are not installed (PlantUML's default, Verdana, often is not)
-  are replaced with their `fc-match` substitute; otherwise Zed may draw the text with
-  a symbol font.
-- The SVG also gets a background rectangle in the diagram's background colour
-  (white by default): PlantUML sets it with CSS, which Zed ignores.
+PlantUML has many diagram types, each with its own syntax. Rather than modelling all of them, the grammar reads each line as a sequence of tokens: keywords, names, arrows, strings, stereotypes, colours… A few constructs get their own node: diagrams, `{ }` blocks, notes, title lines and preprocessor directives. The grammar accepts any character, so syntax it does not know gets less colour instead of breaking the rest of the file.
+
+### Preview
+
+The preview tasks run your local PlantUML: diagrams never leave your machine. Previews are written to `~/.cache/zed-plantuml/`, never into your project, and opened with the Zed CLI.
+
+- **Preview** renders a PNG, shown by Zed's image viewer.
+- **Live Preview** renders an SVG, because Zed's image viewer does not reload images, while its SVG preview follows the file. A background process renders the diagram again whenever the file changes. It stops when Zed exits, when the file is deleted, or with **Stop Live Preview**.
+
+Zed draws SVG files differently from browsers, so each SVG is adjusted:
+
+- fonts that are not installed (PlantUML's default, Verdana, often is not) are replaced by the font the system uses in their place, otherwise Zed may draw the text with a symbol font;
+- the background, which PlantUML sets with CSS that Zed ignores, is painted with a rectangle.
 
 ## Develop
 
 1. Clone this repository.
 2. In Zed, run `zed: install dev extension` and select the repository folder.
-3. After a change, reload it from the extensions page (`Rebuild`).
+3. After a change, click **Rebuild** on the extension in the extensions page.
 
-When editing the scripts in `tasks.json`:
+### Preview tasks
 
-- Zed replaces `$ZED_*` variables before running the script, and drops the task if
-  one of them is unknown: name your own variables without the `ZED_` prefix.
-- Zed turns `$$` into `$`: write `$$$$` to get the shell's `$$`.
-- The tasks run with `/bin/sh`, so keep the scripts POSIX.
+The scripts are in `preview/`: `common.sh` holds the shared functions, and each task has its own script. Zed needs each task as a single command in `languages/plantuml/tasks.json`, so after a change, rebuild that file with [Node.js](https://nodejs.org):
 
-When changing the grammar, with the [tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/creating-parsers/1-getting-started.html) (0.25):
+```sh
+node preview/build.mjs
+```
 
-1. Edit `grammar/grammar.js`, then run `tree-sitter generate` in `grammar/`
-   (commit the generated `src/`: Zed compiles it and does not run the generator).
-2. Run `tree-sitter test` (cases in `grammar/test/corpus/`), and check highlighting with
-   `tree-sitter query queries/highlights.scm file.puml` (`queries` links to `languages/plantuml`).
-3. Zed builds the grammar from a commit: after pushing, set `rev` in `extension.toml`
-   (`[grammars.plantuml]`) to the new commit.
+The scripts run with `/bin/sh`, so they must be POSIX. Zed replaces its variables in the command before the shell runs it, and the build checks the two rules this implies: use no `ZED_` variable other than `ZED_FILE` and `ZED_STEM`, and no `${name:-default}` (use `first_non_empty`).
 
-## Acknowledgments
+### Grammar
 
-- Earlier versions used the tree-sitter grammar by Szeliga ([tree-sitter-plantuml](https://github.com/Szeliga/tree-sitter-plantuml)), maintained fork by bemyak ([tree-sitter-plantuml](https://github.com/bemyak/tree-sitter-plantuml))
+With the [tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/creating-parsers/1-getting-started.html) (version 0.25), in `grammar/`:
+
+```sh
+tree-sitter generate                                 # after editing grammar.js
+tree-sitter test                                     # runs test/corpus/
+tree-sitter query queries/highlights.scm file.puml   # shows the highlighting of a file
+```
+
+Commit the generated `src/` folder: Zed compiles it, and does not run the generator. Zed builds the grammar from a commit of this repository: once the grammar change is pushed, set `rev` in `extension.toml` to its commit.
