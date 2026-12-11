@@ -58,7 +58,6 @@ variables in the shell Zed starts from, or under `terminal.env` in your Zed sett
 - Only the first diagram of a file is previewed.
 - Changing an `!include`d file does not refresh the preview: save the main file again.
 - The preview does not work on Windows.
-- Syntax highlighting covers C4-style diagrams best; the grammar does not know most other PlantUML syntax yet.
 
 ---
 
@@ -72,8 +71,13 @@ what they can provide:
   on older versions). Rendering is local: diagrams never leave the machine.
 - **Gutter button** (`languages/plantuml/runnables.scm`): tags each `@startuml` with
   `plantuml-preview`, the tag of the preview tasks.
-- **Syntax highlighting** (`languages/plantuml/highlights.scm`) uses the
-  tree-sitter grammar pinned in `extension.toml`.
+- **Syntax highlighting**: a tree-sitter grammar in `grammar/`, and the queries in
+  `languages/plantuml/` (`highlights.scm`, `brackets.scm`, `outline.scm`).
+  PlantUML has many diagram types, so the grammar is line-based and forgiving: each
+  line is a sequence of tokens (keywords, names, arrows, strings, stereotypes,
+  colours…), and any character is accepted, so unknown syntax never breaks the rest
+  of the file. Diagrams, `{ }` blocks, notes, title lines, preprocessor directives
+  and calls get their own nodes.
 
 Details of the preview:
 
@@ -102,6 +106,15 @@ When editing the scripts in `tasks.json`:
 - Zed turns `$$` into `$`: write `$$$$` to get the shell's `$$`.
 - The tasks run with `/bin/sh`, so keep the scripts POSIX.
 
+When changing the grammar, with the [tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/creating-parsers/1-getting-started.html) (0.25):
+
+1. Edit `grammar/grammar.js`, then run `tree-sitter generate` in `grammar/`
+   (commit the generated `src/`: Zed compiles it and does not run the generator).
+2. Run `tree-sitter test` (cases in `grammar/test/corpus/`), and check highlighting with
+   `tree-sitter query queries/highlights.scm file.puml` (`queries` links to `languages/plantuml`).
+3. Zed builds the grammar from a commit: after pushing, set `rev` in `extension.toml`
+   (`[grammars.plantuml]`) to the new commit.
+
 ## Acknowledgments
 
-- Tree-sitter grammar by Szeliga ([tree-sitter-plantuml](https://github.com/Szeliga/tree-sitter-plantuml)), maintained fork by bemyak ([tree-sitter-plantuml](https://github.com/bemyak/tree-sitter-plantuml))
+- Earlier versions used the tree-sitter grammar by Szeliga ([tree-sitter-plantuml](https://github.com/Szeliga/tree-sitter-plantuml)), maintained fork by bemyak ([tree-sitter-plantuml](https://github.com/bemyak/tree-sitter-plantuml))

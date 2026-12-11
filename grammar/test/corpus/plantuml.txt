@@ -1,0 +1,230 @@
+========================================
+Diagram with a name and comments
+========================================
+
+@startuml Example
+' line comment
+/' block
+   comment '/
+@enduml
+
+----------------------------------------
+
+(source_file
+  (diagram
+    (start_tag)
+    (diagram_name)
+    (comment)
+    (block_comment)
+    (end_tag)))
+
+========================================
+Element declarations
+========================================
+
+@startuml
+actor User as U <<Human>> #LightBlue
+participant "Web App" as App
+abstract class Vehicle
+@enduml
+
+----------------------------------------
+
+(source_file
+  (diagram
+    (start_tag)
+    (statement
+      (element_keyword)
+      (identifier)
+      (keyword)
+      (identifier)
+      (stereotype)
+      (color))
+    (statement
+      (element_keyword)
+      (string)
+      (keyword)
+      (identifier))
+    (statement
+      (element_keyword)
+      (element_keyword)
+      (identifier))
+    (end_tag)))
+
+========================================
+Relations and labels
+========================================
+
+@startuml
+U -> App : login(name)
+App -[#red]-> U
+Car "1" *-- "many" Wheel : has >
+client ||--o{ order
+@enduml
+
+----------------------------------------
+
+(source_file
+  (diagram
+    (start_tag)
+    (statement
+      (identifier)
+      (arrow)
+      (identifier)
+      (label))
+    (statement
+      (identifier)
+      (arrow)
+      (identifier))
+    (statement
+      (identifier)
+      (string)
+      (arrow)
+      (string)
+      (identifier)
+      (label))
+    (statement
+      (identifier)
+      (arrow)
+      (identifier))
+    (end_tag)))
+
+========================================
+Blocks and members
+========================================
+
+@startuml
+class Car {
+  +String model
+  {static} +drive(speed : int) : void
+}
+@enduml
+
+----------------------------------------
+
+(source_file
+  (diagram
+    (start_tag)
+    (statement
+      (element_keyword)
+      (identifier)
+      (block
+        (statement
+          (symbol)
+          (identifier)
+          (identifier))
+        (statement
+          (modifier)
+          (symbol)
+          (call
+            (identifier)
+            (identifier)
+            (symbol)
+            (identifier))
+          (label))))
+    (end_tag)))
+
+========================================
+Notes
+========================================
+
+@startuml
+note right of A : short
+note over A, B
+  long note
+end note
+@enduml
+
+----------------------------------------
+
+(source_file
+  (diagram
+    (start_tag)
+    (note
+      (keyword)
+      (keyword)
+      (keyword)
+      (identifier)
+      (label))
+    (note
+      (keyword)
+      (keyword)
+      (identifier)
+      (punctuation)
+      (identifier)
+      (note_line)
+      (keyword))
+    (end_tag)))
+
+========================================
+Title and preprocessor
+========================================
+
+@startuml
+!theme plain
+!include https://example.com/x.puml
+title My diagram
+@enduml
+
+----------------------------------------
+
+(source_file
+  (diagram
+    (start_tag)
+    (preprocessor
+      (directive)
+      (directive_arguments))
+    (preprocessor
+      (directive)
+      (directive_arguments))
+    (text_statement
+      (keyword)
+      (text))
+    (end_tag)))
+
+========================================
+Calls
+========================================
+
+@startuml
+Person(user, "User", "A user")
+@enduml
+
+----------------------------------------
+
+(source_file
+  (diagram
+    (start_tag)
+    (statement
+      (call
+        (identifier)
+        (identifier)
+        (punctuation)
+        (string)
+        (punctuation)
+        (string)))
+    (end_tag)))
+
+========================================
+Other diagram types
+========================================
+
+@startmindmap
+* root
+** child [[http://example.com]]
+@endmindmap
+
+----------------------------------------
+
+(source_file
+  (diagram
+    (start_tag)
+    (statement
+      (symbol)
+      (identifier))
+    (statement
+      (symbol)
+      (symbol)
+      (identifier)
+      (link))
+    (end_tag)))
