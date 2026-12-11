@@ -18,4 +18,4 @@ Learn more about PlantUML at <https://plantuml.com>
 
 ## Acknowledgments
 
-- Tree-sitter grammar by Szeliga: [tree-sitter-plantuml](https://github.com/Szeliga/tree-sitter-plantuml)
+- Tree-sitter grammar by Szeliga ([tree-sitter-plantuml](https://github.com/Szeliga/tree-sitter-plantuml)), maintained fork by bemyak ([tree-sitter-plantuml](https://github.com/bemyak/tree-sitter-plantuml))
