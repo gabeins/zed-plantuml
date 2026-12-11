@@ -1,12 +1,12 @@
-id = "plantuml-preview"
-name = "PlantUML Preview"
-version = "0.1.0"
+id = "plantuml"
+name = "PlantUML"
+version = "0.2.0"
 schema_version = 1
-authors = ["Keaexe", "Gabriel Silva <gabe@gabe.id>"]
-description = "PlantUML preview and syntax highlighting."
+authors = ["Gabriel Silva <gabe@gabe.id>", "Keaexe"]
+description = "PlantUML syntax highlighting and live diagram preview."
 repository = "https://github.com/Keaexe/zed-plantuml"
 
 [grammars.plantuml]
 repository = "https://github.com/Keaexe/zed-plantuml"
-rev = "c76b7f28d52d6a838b67257306a3156b90bb1502"
+rev = "7d057870851c0f65a24dcb0eab159ee151e0c487"
 path = "grammar"
