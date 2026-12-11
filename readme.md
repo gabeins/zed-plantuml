@@ -2,7 +2,7 @@
 
 PlantUML support for [Zed](https://zed.dev): syntax highlighting and a live diagram preview.
 
-<img src="./img/syntax-highlight.png" alt="A snippet of PlantUML code in the Zed editor, with the syntax highlighted" />
+<img src="./img/live-preview.webp" alt="A snippet of PlantUML code in the Zed editor, with the syntax highlighted" />
 
 ## Install
 
@@ -18,7 +18,7 @@ For the preview, also install:
 
 Click the **▶** next to `@startuml` and choose a task:
 
-- **PlantUML: Live Preview** renders the diagram and updates it on every save. The preview opens as SVG source: click the **eye icon** in its toolbar once to see the diagram.
+- **PlantUML: Live Preview** renders the diagram and updates it on every save. **IMPORTANT :** The preview opens as SVG source. **Click the "eye icon"** in its toolbar once to see the diagram.
 - **PlantUML: Preview** renders the diagram once, as an image.
 - **PlantUML: Stop Live Preview** stops the live preview.
 
@@ -92,6 +92,8 @@ Details of the preview:
 - In the SVG, fonts that are not installed (PlantUML's default, Verdana, often is not)
   are replaced with their `fc-match` substitute; otherwise Zed may draw the text with
   a symbol font.
+- The SVG also gets a background rectangle in the diagram's background colour
+  (white by default): PlantUML sets it with CSS, which Zed ignores.
 
 ## Develop
 
