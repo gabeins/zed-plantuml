@@ -6,22 +6,18 @@
     "source_file": {
       "type": "REPEAT",
       "content": {
-        "type": "SYMBOL",
-        "name": "_top_item"
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "SYMBOL",
+            "name": "diagram"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "_line"
+          }
+        ]
       }
-    },
-    "_top_item": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "diagram"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_line"
-        }
-      ]
     },
     "diagram": {
       "type": "PREC_RIGHT",
@@ -425,8 +421,30 @@
           {
             "type": "REPEAT",
             "content": {
-              "type": "SYMBOL",
-              "name": "_block_item"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "_newline"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "preprocessor"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "note"
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_statement_in_block"
+                  },
+                  "named": true,
+                  "value": "statement"
+                }
+              ]
             }
           },
           {
@@ -448,33 +466,7 @@
         ]
       }
     },
-    "_block_item": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_newline"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "preprocessor"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "note"
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_block_statement"
-          },
-          "named": true,
-          "value": "statement"
-        }
-      ]
-    },
-    "_block_statement": {
+    "_statement_in_block": {
       "type": "CHOICE",
       "members": [
         {

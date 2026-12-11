@@ -1,4 +1,8 @@
-; General rules first: later, more specific patterns take precedence.
+; When several patterns match the same text, Zed uses the last one: general
+; patterns come first, more specific ones after.
+
+; Tokens
+; ------
 
 (identifier) @variable
 (variable) @variable.special
@@ -14,46 +18,57 @@
 (arrow) @operator
 (punctuation) @punctuation.delimiter
 (symbol) @punctuation
-
 ["(" ")" "{" "}"] @punctuation.bracket
 
 (comment) @comment
 (block_comment) @comment
 
-; Diagram boundaries
-(start_tag) @keyword
-(end_tag) @keyword
+[
+  (start_tag)
+  (end_tag)
+  (keyword)
+  (element_keyword)
+] @keyword
+
+; Lines
+; -----
+
 (diagram_name) @title
-
-(keyword) @keyword
-(element_keyword) @keyword
-
-; `title …`, `header …`, `legend …`
 (text_statement text: (text) @title)
-
-; Notes
 (note_line) @comment.doc
 
-; Preprocessor
 (directive) @preproc
 (directive_arguments) @string
+
+; The file or theme of `!include`, `!theme`…
 ((preprocessor
   directive: (directive) @_directive
   arguments: (directive_arguments) @link_uri)
   (#match? @_directive "^!(include|includeurl|includesub|import|theme)$"))
 
-; Members inside `{ }` blocks.
+; Names
+; -----
+
+; Members of a `{ }` block: `+String model`.
 (block
   (statement
     (identifier) @property))
 
-; Elements: the name after `class`, `entity`, `participant`…, and after `as`.
+; The name of a setting: `skinparam backgroundColor …`.
+(statement
+  (keyword) @_skinparam
+  .
+  (identifier) @property
+  (#eq? @_skinparam "skinparam"))
+
+; Elements: the name after `class`, `entity`, `participant`…
 (statement
   (element_keyword)
   .
   [(identifier) (string)] @type)
 
-; `abstract class Name`: the engine does not retry the rule above on the 2nd keyword.
+; …also after two keywords, as in `abstract class Name` (a pattern is not
+; retried from the second keyword).
 (statement
   (element_keyword)
   .
@@ -61,13 +76,14 @@
   .
   [(identifier) (string)] @type)
 
+; …after `as`: `participant "Web App" as App`.
 (statement
   (keyword) @_as
   .
   (identifier) @type
   (#eq? @_as "as"))
 
-; Elements on both sides of an arrow.
+; …and on each side of an arrow: `Car "1" *-- "many" Wheel`.
 (statement
   (identifier) @type
   .
@@ -76,21 +92,9 @@
 (statement
   (arrow)
   .
-  (identifier) @type)
-
-(statement
-  (arrow)
-  .
-  (string)
+  (string)?
   .
   (identifier) @type)
 
-; `skinparam name value`
-(statement
-  (keyword) @_skinparam
-  .
-  (identifier) @property
-  (#eq? @_skinparam "skinparam"))
-
-; Calls: `Person(…)`, `drive()`
+; Calls: `Person(user, "User")`, `drive()`.
 (call name: (identifier) @function)
