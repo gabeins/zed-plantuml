@@ -1,0 +1,46 @@
+[
+  {
+    "label": "PlantUML: Preview",
+    "command": "src=\"$ZED_FILE\"\nstem=\"$ZED_STEM\"\nfmt=\"$PLANTUML_FORMAT\"; [ -n \"$fmt\" ] || fmt=svg\nif [ -n \"$PLANTUML_JAR\" ]; then\n  puml() { java -Djava.awt.headless=true -jar \"$PLANTUML_JAR\" \"$@\"; }\nelif command -v plantuml >/dev/null 2>&1; then\n  puml() { plantuml \"$@\"; }\nelse\n  echo \"zed-plantuml: 'plantuml' was not found in PATH. Install PlantUML, or set PLANTUML_JAR=/path/to/plantuml.jar\" >&2\n  exit 127\nfi\nzcli=\"$PLANTUML_ZED_CLI\"\nif [ -z \"$zcli\" ]; then\n  for c in zed zeditor zedit zed-editor; do\n    if command -v \"$c\" >/dev/null 2>&1; then zcli=\"$c\"; break; fi\n  done\nfi\nif [ -z \"$zcli\" ]; then\n  echo \"zed-plantuml: the Zed CLI was not found in PATH (tried zed, zeditor, zedit, zed-editor). Set PLANTUML_ZED_CLI=/path/to/zed\" >&2\n  exit 127\nfi\nroot=\"$PLANTUML_PREVIEW_DIR\"\nif [ -z \"$root\" ]; then\n  if [ -n \"$XDG_CACHE_HOME\" ]; then root=\"$XDG_CACHE_HOME/zed-plantuml\"; else root=\"$HOME/.cache/zed-plantuml\"; fi\nfi\nkey=$(printf '%s' \"$src\" | cksum | cut -d ' ' -f 1)\ndir=\"$root/$key\"\npreview=\"$dir/$stem.$fmt\"\nmkdir -p \"$dir\" || exit 1\nrender() {\n  tmp=\"$dir/.render\"\n  rm -rf \"$tmp\" && mkdir -p \"$tmp\" || return 1\n  puml -t\"$fmt\" -charset UTF-8 -o \"$tmp\" \"$src\"\n  rc=$?\n  out=$(ls \"$tmp\"/*.\"$fmt\" 2>/dev/null | head -n 1)\n  if [ -n \"$out\" ]; then mv -f \"$out\" \"$preview\"; fi\n  rm -rf \"$tmp\"\n  if [ \"$rc\" -eq 0 ]; then\n    echo \"[$(date +%H:%M:%S)] rendered $preview\"\n  else\n    echo \"[$(date +%H:%M:%S)] PlantUML reported an error (exit code $rc), see the preview\" >&2\n  fi\n  [ -n \"$out\" ]\n}\nrender || exit 1\n\"$zcli\" -a \"$preview\"\n",
+    "save": "current",
+    "use_new_terminal": false,
+    "allow_concurrent_runs": true,
+    "reveal": "no_focus",
+    "hide": "on_success",
+    "show_summary": false,
+    "show_command": false,
+    "tags": [
+      "plantuml-preview"
+    ],
+    "shell": {
+      "with_arguments": {
+        "program": "/bin/sh",
+        "args": [
+          "-c"
+        ]
+      }
+    }
+  },
+  {
+    "label": "PlantUML: Live Preview",
+    "command": "src=\"$ZED_FILE\"\nstem=\"$ZED_STEM\"\nfmt=\"$PLANTUML_FORMAT\"; [ -n \"$fmt\" ] || fmt=svg\nif [ -n \"$PLANTUML_JAR\" ]; then\n  puml() { java -Djava.awt.headless=true -jar \"$PLANTUML_JAR\" \"$@\"; }\nelif command -v plantuml >/dev/null 2>&1; then\n  puml() { plantuml \"$@\"; }\nelse\n  echo \"zed-plantuml: 'plantuml' was not found in PATH. Install PlantUML, or set PLANTUML_JAR=/path/to/plantuml.jar\" >&2\n  exit 127\nfi\nzcli=\"$PLANTUML_ZED_CLI\"\nif [ -z \"$zcli\" ]; then\n  for c in zed zeditor zedit zed-editor; do\n    if command -v \"$c\" >/dev/null 2>&1; then zcli=\"$c\"; break; fi\n  done\nfi\nif [ -z \"$zcli\" ]; then\n  echo \"zed-plantuml: the Zed CLI was not found in PATH (tried zed, zeditor, zedit, zed-editor). Set PLANTUML_ZED_CLI=/path/to/zed\" >&2\n  exit 127\nfi\nroot=\"$PLANTUML_PREVIEW_DIR\"\nif [ -z \"$root\" ]; then\n  if [ -n \"$XDG_CACHE_HOME\" ]; then root=\"$XDG_CACHE_HOME/zed-plantuml\"; else root=\"$HOME/.cache/zed-plantuml\"; fi\nfi\nkey=$(printf '%s' \"$src\" | cksum | cut -d ' ' -f 1)\ndir=\"$root/$key\"\npreview=\"$dir/$stem.$fmt\"\nmkdir -p \"$dir\" || exit 1\nrender() {\n  tmp=\"$dir/.render\"\n  rm -rf \"$tmp\" && mkdir -p \"$tmp\" || return 1\n  puml -t\"$fmt\" -charset UTF-8 -o \"$tmp\" \"$src\"\n  rc=$?\n  out=$(ls \"$tmp\"/*.\"$fmt\" 2>/dev/null | head -n 1)\n  if [ -n \"$out\" ]; then mv -f \"$out\" \"$preview\"; fi\n  rm -rf \"$tmp\"\n  if [ \"$rc\" -eq 0 ]; then\n    echo \"[$(date +%H:%M:%S)] rendered $preview\"\n  else\n    echo \"[$(date +%H:%M:%S)] PlantUML reported an error (exit code $rc), see the preview\" >&2\n  fi\n  [ -n \"$out\" ]\n}\npidfile=\"$dir/.watch.pid\"\nif [ -f \"$pidfile\" ] && kill -0 \"$(cat \"$pidfile\")\" 2>/dev/null; then\n  echo \"zed-plantuml: a live preview is already running for $src, opening it\"\n  [ -f \"$preview\" ] || render\n  \"$zcli\" -a \"$preview\"\n  exit 0\nfi\necho \"$$\" > \"$pidfile\"\ntrap 'rm -f \"$pidfile\"' EXIT\ntrap 'exit 0' INT TERM HUP\nrender\n[ -f \"$preview\" ] && \"$zcli\" -a \"$preview\"\nlast=$(cksum < \"$src\")\necho \"Watching $src for changes (close this terminal or press Ctrl-C to stop)\"\nwhile sleep 1; do\n  if [ ! -f \"$src\" ]; then echo \"$src was removed, stopping\"; exit 0; fi\n  cur=$(cksum < \"$src\")\n  if [ \"$cur\" != \"$last\" ]; then\n    last=\"$cur\"\n    render\n  fi\ndone\n",
+    "save": "current",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": true,
+    "reveal": "never",
+    "hide": "never",
+    "show_summary": false,
+    "show_command": false,
+    "tags": [
+      "plantuml-preview"
+    ],
+    "shell": {
+      "with_arguments": {
+        "program": "/bin/sh",
+        "args": [
+          "-c"
+        ]
+      }
+    }
+  }
+]
