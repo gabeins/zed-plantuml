@@ -39,10 +39,11 @@ Rendering is done locally: your diagrams never leave your machine.
 
 The extension provides two tasks for PlantUML files:
 
-| Task                     | What it does                                                                                                                         |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `PlantUML: Preview`      | Saves the file, renders it once and opens the image.                                                                                |
-| `PlantUML: Live Preview` | Saves the file, renders it, opens the image, then keeps watching the file and re-renders on every save. Zed updates the open image. |
+| Task                     | What it does                                                                                                   |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `PlantUML: Preview`      | Saves the file, renders it once as PNG and opens it in Zed's image viewer.                                     |
+| `PlantUML: Live Preview` | Saves the file, renders it as SVG, opens it, then re-renders on every save. See [Live preview](#live-preview). |
+| `PlantUML: Stop Live Preview` | Stops the live preview of the current file. |
 
 Run them from:
 
@@ -50,9 +51,20 @@ Run them from:
 - the task picker (`task: spawn`, `alt-shift-t` by default);
 - a keybinding (recommended, see below).
 
-The live preview runs in a background terminal tab (hidden by default). It stops
-when you close that terminal tab. If it is already running for a file, running
-it again just reopens the preview.
+Only the keybinding opens the preview on the right; the ▶ button and the task
+picker open it as a tab in the current pane.
+
+### Live preview
+
+Zed's image viewer does not refresh an image that changes on disk, but its SVG
+preview does. So the live preview renders SVG, which Zed opens as text:
+**click the eye icon in the editor toolbar** (or run `svg: open preview`)
+once, and the diagram then updates on every save. Keep the SVG text tab open.
+
+The watcher runs in the background, without a terminal. It stops when Zed
+exits, when the file is deleted, or when you run `PlantUML: Stop Live Preview`.
+If it is already running for a file, running the live preview again just
+reopens the preview. Its output goes to `watch.log`, next to the rendered SVG.
 
 ### Open the preview on the right (recommended keybinding)
 
@@ -60,7 +72,6 @@ Extensions cannot add keybindings, so add this to your keymap (`zed: open keymap
 It splits the editor to the right and opens the live preview in the new pane:
 
 ```jsonc
-[
   {
     "context": "Editor && (extension == puml || extension == plantuml || extension == pu || extension == wsd || extension == iuml)",
     "bindings": {
@@ -69,19 +80,17 @@ It splits the editor to the right and opens the live preview in the new pane:
         ["pane::SplitRight", ["task::Spawn", { "task_name": "PlantUML: Live Preview" }]]
       ]
     }
-  }
-]
+  },
 ```
 
-Use `cmd-k v` on macOS. To render once instead, use `"PlantUML: Preview"` as
-`task_name`.
+Use `cmd-k v` on macOS. Then click the SVG preview button, as described above.
+To render a PNG once instead, use `"PlantUML: Preview"` as `task_name`.
 
 The right pane will hold a second tab for the same file (Zed clones the editor
 when splitting); you can close it, and the preview stays where it is.
 
-Without the keybinding, run a task and move the image with
-`pane: split right` (`ctrl-k right`), or drag its tab to the right edge of the
-editor.
+Without the keybinding, move the preview tab with `pane: split and move right`,
+or drag it to the right edge of the editor.
 
 > [!TIP]
 > The preview is rendered from the file on disk. For it to update while you type,
@@ -96,7 +105,8 @@ Set these environment variables in the shell Zed starts from, or under
 | Variable               | Default                   | Description                                                   |
 | ---------------------- | ------------------------- | ------------------------------------------------------------- |
 | `PLANTUML_JAR`         | _(unset)_                 | Path to `plantuml.jar`. When set, it is used through `java -jar` instead of `plantuml`. |
-| `PLANTUML_FORMAT`      | `svg`                     | Image format: `svg` or `png`.                                 |
+| `PLANTUML_FORMAT`      | `png` (Preview), `svg` (Live Preview) | Image format for both tasks: `png` or `svg`. PNG previews do not refresh. |
+| `PLANTUML_FONT`        | _(unset)_                 | Font forced on all text of SVG previews. When unset, each font that is not installed (Verdana, used by default, often is not) is replaced by the font your system substitutes for it (`fc-match`), so that Zed does not draw the text with a symbol font. |
 | `PLANTUML_PREVIEW_DIR` | `~/.cache/zed-plantuml`   | Where rendered previews are written (uses `$XDG_CACHE_HOME` if set). Your project is never touched. |
 | `PLANTUML_ZED_CLI`     | _(found in `PATH`)_       | Path to the Zed CLI.                                          |
 
