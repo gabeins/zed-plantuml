@@ -1,11 +1,12 @@
 id = "plantuml"
 name = "PlantUML"
-version = "0.1.1"
+version = "0.2.0"
 schema_version = 1
-authors = ["Gabriel Silva <gabe@gabe.id>"]
-description = "PlantUML support."
-repository = "https://github.com/gabeidx/zed-plantuml"
+authors = ["Gabriel Silva <gabe@gabe.id>", "Keaexe"]
+description = "PlantUML syntax highlighting and live diagram preview."
+repository = "https://github.com/Keaexe/zed-plantuml"
 
 [grammars.plantuml]
-repository = "https://github.com/bemyak/tree-sitter-plantuml"
-commit = "45e96e04c2857ae82a268fe970f0e8177320fe42"
+repository = "https://github.com/Keaexe/zed-plantuml"
+rev = "7d057870851c0f65a24dcb0eab159ee151e0c487"
+path = "grammar"
