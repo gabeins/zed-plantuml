@@ -4,9 +4,9 @@ version = "0.2.0"
 schema_version = 1
 authors = ["Gabriel Silva <gabe@gabe.id>", "Keaexe"]
 description = "PlantUML syntax highlighting and live diagram preview."
-repository = "https://github.com/gabeins/zed-plantuml"
+repository = "https://github.com/Keaexe/zed-plantuml"
 
 [grammars.plantuml]
-repository = "https://github.com/gabeins/zed-plantuml"
+repository = "https://github.com/Keaexe/zed-plantuml"
 rev = "7d057870851c0f65a24dcb0eab159ee151e0c487"
 path = "grammar"
