@@ -1,0 +1,18 @@
+{
+  "grammars": [
+    {
+      "name": "plantuml",
+      "camelcase": "PlantUML",
+      "scope": "source.plantuml",
+      "path": ".",
+      "file-types": ["puml", "plantuml", "pu", "wsd", "iuml"],
+      "highlights": "queries/highlights.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "A forgiving PlantUML grammar for syntax highlighting",
+    "links": { "repository": "https://github.com/Keaexe/zed-plantuml" }
+  }
+}
