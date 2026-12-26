@@ -16,6 +16,12 @@ Learn more about PlantUML at <https://plantuml.com>
 2. Search for `"PlantUML"`.
 3. Click `"Install"`.
 
+## Diagram preview
+
+Click the run button next to `@startuml`, or run the `Preview UML diagram` task. The file is saved, rendered locally and opened as a PNG in a Zed tab. Run `task: rerun` after an edit to refresh it.
+
+This needs macOS or Linux, with [`plantuml`](https://plantuml.com/download) and the `zed` command on your `PATH`. Images are written to the temp folder.
+
 ## Acknowledgments
 
 - Tree-sitter grammar by Szeliga: [tree-sitter-plantuml](https://github.com/Szeliga/tree-sitter-plantuml)

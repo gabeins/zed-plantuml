@@ -1,0 +1,12 @@
+[
+  {
+    "label": "Preview UML diagram",
+    "command": "command -v plantuml >/dev/null || { echo 'plantuml not found. Run: brew install plantuml' >&2; exit 1; }; out=\"${TMPDIR:-/tmp}/zed-plantuml$ZED_DIRNAME/$ZED_STEM\"; mkdir -p \"$out\" && rm -f \"$out\"/*.png; plantuml -tpng -o \"$out\" \"$ZED_FILE\"; code=$?; set -- \"$out\"/*.png; [ -e \"$1\" ] || { echo 'No diagram found: is there an @startuml block?' >&2; exit 1; }; zed --add \"$@\" && exit $code",
+    "tags": ["plantuml-preview"],
+    "shell": { "with_arguments": { "program": "/bin/sh", "args": ["-c"] } },
+    "save": "current",
+    "reveal": "no_focus",
+    "hide": "on_success",
+    "show_command": false
+  }
+]
